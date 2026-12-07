@@ -1,0 +1,522 @@
+// Morning Dew FC rendering: a bright first light stadium drawn entirely with
+// canvas shapes. Sky, sun and drifting clouds, two stands of bouncing
+// supporters, a dew sparkled striped pitch with full markings and netted
+// goals, readable kits with numbers, a ball that grows and casts a shrinking
+// shadow as it lobs, glowing triangle pass lanes, confetti, the scoreboard
+// and clock, the Dew Charge meter, banners, and the title, pause and full
+// time panels. Button rectangles live here so drawing and clicking agree.
+
+import { CENTER, DIFFICULTIES, FONT, FORMATIONS, GOAL, PALETTE, PITCH, PLAYER_R, TEAMS, VIEW } from './config.js';
+import { createRandom } from './random.js';
+
+export const SCREEN_TITLE = 0;
+export const SCREEN_PLAY = 1;
+export const SCREEN_PAUSED = 2;
+export const SCREEN_OVER = 3;
+
+const CROWD_COLORS = ['#0fb5a8', '#ff6b5e', '#fff6e0', '#24304d', '#ffd23f', '#7ec8f7', '#f2a7c3'];
+const CONFETTI_COLORS = ['#0fb5a8', '#ffd23f', '#ff6b5e', '#37e0ff', '#ffffff'];
+
+export function getButtons(screen) {
+  const buttons = [];
+  if (screen === SCREEN_TITLE) {
+    FORMATIONS.forEach((f, i) => buttons.push({ id: `formation-${i}`, x: 300 + i * 235, y: 356, w: 215, h: 44, label: f.name }));
+    DIFFICULTIES.forEach((d, i) => buttons.push({ id: `difficulty-${i}`, x: 300 + i * 235, y: 448, w: 215, h: 44, label: d.name }));
+    buttons.push({ id: 'kickoff', x: 490, y: 560, w: 300, h: 58, label: 'KICK OFF' });
+  } else if (screen === SCREEN_PAUSED) {
+    buttons.push({ id: 'resume', x: 490, y: 380, w: 300, h: 52, label: 'RESUME' });
+    buttons.push({ id: 'restart', x: 490, y: 444, w: 300, h: 52, label: 'RESTART MATCH' });
+    buttons.push({ id: 'title', x: 490, y: 508, w: 300, h: 52, label: 'TITLE SCREEN' });
+  } else if (screen === SCREEN_OVER) {
+    buttons.push({ id: 'again', x: 350, y: 600, w: 270, h: 54, label: 'PLAY AGAIN' });
+    buttons.push({ id: 'title', x: 660, y: 600, w: 270, h: 54, label: 'CHANGE SETUP' });
+  }
+  return buttons;
+}
+
+export function createRenderer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const rand = createRandom(20261207);
+  const crowd = [];
+  for (let i = 0; i < 1050; i += 1) {
+    const top = i < 560;
+    crowd.push({
+      x: 24 + rand() * (VIEW.width - 48),
+      y: top ? 50 + rand() * 60 : 724 + rand() * 62,
+      r: 3.2 + rand() * 2.4,
+      color: CROWD_COLORS[Math.floor(rand() * CROWD_COLORS.length)],
+      phase: rand() * Math.PI * 2,
+    });
+  }
+  const dew = [];
+  for (let i = 0; i < 240; i += 1) {
+    dew.push({ x: PITCH.x + rand() * PITCH.w, y: PITCH.y + rand() * PITCH.h, phase: rand() * Math.PI * 2 });
+  }
+  const clouds = [];
+  for (let i = 0; i < 5; i += 1) clouds.push({ x: rand() * VIEW.width, y: 8 + rand() * 20, s: 0.55 + rand() * 0.6, v: 4 + rand() * 7 });
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function text(str, x, y, size, color, align, weight) {
+    ctx.font = `${weight ?? 700} ${size}px ${FONT}`;
+    ctx.textAlign = align ?? 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(str, x, y);
+  }
+
+  function drawSky(state) {
+    const g = ctx.createLinearGradient(0, 0, 0, 160);
+    g.addColorStop(0, PALETTE.skyTop); g.addColorStop(0.55, PALETTE.skyMid); g.addColorStop(1, PALETTE.skyLow);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+    // Sun with soft rays, low in the morning sky between the HUD panels.
+    const sx = 348; const sy = 30;
+    ctx.save();
+    ctx.globalAlpha = 0.4; ctx.fillStyle = PALETTE.sun;
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i / 8) * Math.PI * 2 + state.time * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(sx + Math.cos(a) * 20, sy + Math.sin(a) * 20);
+      ctx.lineTo(sx + Math.cos(a + 0.12) * 34, sy + Math.sin(a + 0.12) * 34);
+      ctx.lineTo(sx + Math.cos(a - 0.12) * 34, sy + Math.sin(a - 0.12) * 34);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle = PALETTE.sun;
+    ctx.beginPath(); ctx.arc(sx, sy, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PALETTE.sunCore;
+    ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PALETTE.cloud;
+    for (const c of clouds) {
+      const x = ((c.x + state.time * c.v) % (VIEW.width + 220)) - 110;
+      ctx.beginPath();
+      ctx.ellipse(x, c.y, 46 * c.s, 13 * c.s, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 30 * c.s, c.y + 3, 34 * c.s, 10 * c.s, 0, 0, Math.PI * 2);
+      ctx.ellipse(x - 32 * c.s, c.y + 4, 30 * c.s, 9 * c.s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawStands(state) {
+    ctx.fillStyle = PALETTE.standDark;
+    ctx.fillRect(0, 118, VIEW.width, 14);
+    ctx.fillRect(0, 706, VIEW.width, 14);
+    ctx.fillStyle = PALETTE.stand;
+    ctx.fillRect(0, 42, VIEW.width, 78);
+    ctx.fillRect(0, 720, VIEW.width, 80);
+    ctx.fillStyle = PALETTE.roof;
+    ctx.fillRect(0, 34, VIEW.width, 10);
+    ctx.fillRect(0, 790, VIEW.width, 10);
+    const excite = state.crowdExcite;
+    for (const fan of crowd) {
+      const bounce = Math.abs(Math.sin(state.time * (3 + excite * 5) + fan.phase)) * (1 + excite * 4.5);
+      const wave = excite > 0.65 ? Math.max(0, Math.sin(fan.x * 0.012 - state.time * 5)) * 7 * excite : 0;
+      ctx.fillStyle = fan.color;
+      ctx.beginPath(); ctx.arc(fan.x, fan.y - bounce - wave, fan.r, 0, Math.PI * 2); ctx.fill();
+    }
+    // Fascia lettering across the main stand.
+    ctx.fillStyle = 'rgba(23,50,74,0.85)';
+    ctx.fillRect(390, 86, 500, 30);
+    text('MORNING DEW FC', 640, 102, 20, '#ffffff', 'center', 800);
+  }
+
+  function drawPitch(state) {
+    const stripes = 12;
+    for (let i = 0; i < stripes; i += 1) {
+      ctx.fillStyle = i % 2 ? PALETTE.pitchB : PALETTE.pitchA;
+      ctx.fillRect(PITCH.x + (PITCH.w / stripes) * i, PITCH.y, PITCH.w / stripes + 1, PITCH.h);
+    }
+    ctx.fillStyle = PALETTE.pitchEdge;
+    ctx.fillRect(PITCH.x - 10, PITCH.y - 10, PITCH.w + 20, 10);
+    ctx.fillRect(PITCH.x - 10, PITCH.y + PITCH.h, PITCH.w + 20, 10);
+    // Dew sparkles twinkling in the first light.
+    ctx.fillStyle = '#ffffff';
+    for (const d of dew) {
+      const a = 0.12 + 0.3 * Math.abs(Math.sin(state.time * 1.6 + d.phase));
+      ctx.globalAlpha = a;
+      ctx.fillRect(d.x, d.y, 2.4, 2.4);
+    }
+    ctx.globalAlpha = 1;
+    // Markings.
+    ctx.strokeStyle = PALETTE.lineShadow; ctx.lineWidth = 4;
+    strokeMarkings(2);
+    ctx.strokeStyle = PALETTE.line; ctx.lineWidth = 3;
+    strokeMarkings(0);
+    drawGoal(PITCH.x, -1);
+    drawGoal(PITCH.x + PITCH.w, 1);
+    // Corner flags fluttering.
+    for (const [fx, fy] of [[PITCH.x, PITCH.y], [PITCH.x + PITCH.w, PITCH.y], [PITCH.x, PITCH.y + PITCH.h], [PITCH.x + PITCH.w, PITCH.y + PITCH.h]]) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 16); ctx.stroke();
+      ctx.fillStyle = '#ffd23f';
+      const wave = Math.sin(state.time * 6 + fx) * 2;
+      ctx.beginPath(); ctx.moveTo(fx, fy - 16); ctx.lineTo(fx + 11, fy - 12 + wave); ctx.lineTo(fx, fy - 8); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  function strokeMarkings(off) {
+    const { x, y, w, h } = PITCH;
+    ctx.strokeRect(x, y + off, w, h);
+    ctx.beginPath(); ctx.moveTo(CENTER.x, y + off); ctx.lineTo(CENTER.x, y + h + off); ctx.stroke();
+    ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y + off, 74, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y + off, 4, 0, Math.PI * 2); ctx.stroke();
+    for (const side of [0, 1]) {
+      const gx = side ? x + w : x;
+      const dir = side ? -1 : 1;
+      ctx.strokeRect(side ? gx - 132 : gx, CENTER.y - 150 + off, 132, 300);
+      ctx.strokeRect(side ? gx - 52 : gx, CENTER.y - 82 + off, 52, 164);
+      ctx.beginPath(); ctx.arc(gx + dir * 92, CENTER.y + off, 3.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(gx + dir * 92, CENTER.y + off, 56, side ? Math.PI * 0.72 : -Math.PI * 0.28, side ? Math.PI * 1.28 : Math.PI * 0.28); ctx.stroke();
+    }
+    for (const [cx, cy, a0] of [[x, y, 0], [x + w, y, Math.PI / 2], [x + w, y + h, Math.PI], [x, y + h, Math.PI * 1.5]]) {
+      ctx.beginPath(); ctx.arc(cx, cy + off, 12, a0, a0 + Math.PI / 2); ctx.stroke();
+    }
+  }
+
+  function drawGoal(lineX, outward) {
+    const top = CENTER.y - GOAL.half; const bottom = CENTER.y + GOAL.half;
+    const backX = lineX + outward * GOAL.depth;
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillRect(Math.min(lineX, backX), top, GOAL.depth, GOAL.half * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i += 1) {
+      const nx = lineX + outward * (GOAL.depth / 4) * i;
+      ctx.beginPath(); ctx.moveTo(nx, top); ctx.lineTo(nx, bottom); ctx.stroke();
+    }
+    for (let i = 0; i <= 6; i += 1) {
+      const ny = top + (GOAL.half * 2 / 6) * i;
+      ctx.beginPath(); ctx.moveTo(lineX, ny); ctx.lineTo(backX, ny); ctx.stroke();
+    }
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(lineX, top); ctx.lineTo(lineX, bottom); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(lineX, top, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(lineX, bottom, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawLanes(state, ui) {
+    const ball = state.ball;
+    if (state.triangleFx) {
+      const fx = state.triangleFx;
+      const alpha = Math.max(0, 1 - fx.t / 1.4);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.9;
+      ctx.strokeStyle = PALETTE.dew; ctx.lineWidth = 3.5;
+      ctx.shadowColor = PALETTE.dew; ctx.shadowBlur = 12;
+      ctx.beginPath();
+      fx.pts.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+      ctx.closePath(); ctx.stroke();
+      ctx.restore();
+    }
+    if (ball.owner < 0 || state.phase !== 'play') return;
+    const carrier = state.players[ball.owner];
+    if (carrier.team !== 0) return;
+    const mates = state.players.filter((p) => p.team === 0 && p !== carrier && p.role !== 'GK')
+      .sort((a, b) => Math.hypot(a.x - carrier.x, a.y - carrier.y) - Math.hypot(b.x - carrier.x, b.y - carrier.y))
+      .slice(0, 2);
+    for (const mate of mates) {
+      const completes = state.touchSeq.length === 2 && !state.touchSeq.includes(mate.index);
+      ctx.save();
+      ctx.strokeStyle = completes ? PALETTE.dew : 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = completes ? 3 : 2;
+      ctx.setLineDash([7, 7]);
+      ctx.lineDashOffset = -state.time * 30;
+      if (completes) { ctx.shadowColor = PALETTE.dew; ctx.shadowBlur = 10; }
+      ctx.beginPath(); ctx.moveTo(carrier.x, carrier.y); ctx.lineTo(mate.x, mate.y); ctx.stroke();
+      ctx.restore();
+    }
+    // Aim guide from the ball toward the mouse. The ring turns red inside the
+    // goal mouth, so a finishing aim reads at a glance while charging a shot.
+    if (ui && ui.aim) {
+      const goalLineX = state.half === 1 ? PITCH.x + PITCH.w : PITCH.x;
+      const onTarget = Math.abs(ui.aim.x - goalLineX) < 60 && Math.abs(ui.aim.y - CENTER.y) < GOAL.half;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2;
+      ctx.setLineDash([3, 6]);
+      ctx.beginPath(); ctx.moveTo(ball.x, ball.y); ctx.lineTo(ui.aim.x, ui.aim.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = onTarget ? PALETTE.danger : PALETTE.accent;
+      ctx.lineWidth = onTarget ? 3 : 2;
+      ctx.beginPath(); ctx.arc(ui.aim.x, ui.aim.y, onTarget ? 9 : 7, 0, Math.PI * 2); ctx.stroke();
+      if (onTarget) {
+        ctx.beginPath(); ctx.arc(ui.aim.x, ui.aim.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = PALETTE.danger; ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPlayer(state, p) {
+    const team = TEAMS[p.team];
+    const bounce = p.celebrate > 0 ? Math.abs(Math.sin(state.time * 9 + p.index)) * 7 : 0;
+    const y = p.y - bounce;
+    ctx.fillStyle = 'rgba(15,60,30,0.30)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 11, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+    const diving = p.diveT > 0.08;
+    if (diving) {
+      ctx.save();
+      ctx.translate(p.x, y);
+      ctx.rotate(p.diveToY < p.diveFromY ? -Math.PI / 2.4 : Math.PI / 2.4);
+      ctx.fillStyle = team.gkKit;
+      ctx.beginPath(); ctx.ellipse(0, 0, 24, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(26, -5, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(26, 5, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PALETTE.skin[p.index % 4];
+      ctx.beginPath(); ctx.arc(-20, 0, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    ctx.fillStyle = p.role === 'GK' ? team.gkKit : team.kit;
+    ctx.beginPath(); ctx.arc(p.x, y, PLAYER_R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 1.6; ctx.stroke();
+    // Chest stripe and shorts band keep the kits readable at speed.
+    ctx.save();
+    ctx.beginPath(); ctx.arc(p.x, y, PLAYER_R, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = p.team === 0 ? '#ffffff' : team.shorts;
+    ctx.fillRect(p.x - PLAYER_R, y + 2, PLAYER_R * 2, 5);
+    ctx.fillStyle = p.team === 0 ? team.shorts : '#ffffff';
+    ctx.fillRect(p.x - PLAYER_R, y - 7, PLAYER_R * 2, 3.4);
+    ctx.restore();
+    const hx = p.x + Math.cos(p.facing) * 4.5; const hy = y + Math.sin(p.facing) * 4.5;
+    ctx.fillStyle = PALETTE.skin[p.index % 4];
+    ctx.beginPath(); ctx.arc(hx, hy, 5.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PALETTE.hair[p.index % 4];
+    ctx.beginPath(); ctx.arc(hx - Math.cos(p.facing) * 1.6, hy - Math.sin(p.facing) * 1.6, 4.4, 0, Math.PI * 2); ctx.fill();
+    text(String(p.number), p.x, y + 1, 10, p.team === 0 ? '#0a5a52' : '#ffffff', 'center', 800);
+    if (p.kickAnimT > 0) {
+      ctx.strokeStyle = '#17324a'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(p.x, y + 6);
+      ctx.lineTo(p.x + Math.cos(p.facing) * 15, y + 6 + Math.sin(p.facing) * 15);
+      ctx.stroke();
+    }
+    if (p.lungeT > 0) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, y, PLAYER_R + 4, p.facing - 0.7, p.facing + 0.7); ctx.stroke();
+    }
+  }
+
+  function drawActive(state) {
+    const me = state.players[state.active];
+    if (!me) return;
+    const pulse = 18 + Math.sin(state.time * 6) * 2;
+    ctx.strokeStyle = PALETTE.accent; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(me.x, me.y, pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = PALETTE.accent;
+    ctx.beginPath();
+    ctx.moveTo(me.x, me.y - 26); ctx.lineTo(me.x - 7, me.y - 36); ctx.lineTo(me.x + 7, me.y - 36);
+    ctx.closePath(); ctx.fill();
+    // Stamina bar above the controlled player.
+    ctx.fillStyle = 'rgba(10,25,40,0.55)';
+    ctx.fillRect(me.x - 17, me.y - 24, 34, 5);
+    ctx.fillStyle = me.stamina > 25 ? '#7ee787' : '#ffb020';
+    ctx.fillRect(me.x - 16, me.y - 23, 32 * (me.stamina / 100), 3);
+    if (state.charging) {
+      const c = state.shotCharge;
+      ctx.fillStyle = 'rgba(10,25,40,0.6)';
+      ctx.fillRect(me.x - 26, me.y - 46, 52, 8);
+      ctx.fillStyle = c < 0.6 ? '#7ee787' : c < 0.9 ? '#ffd23f' : '#ff6b5e';
+      ctx.fillRect(me.x - 25, me.y - 45, 50 * c, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(me.x - 25 + 50 * 0.9, me.y - 46, 2, 8);
+    }
+  }
+
+  function drawBall(state) {
+    const ball = state.ball;
+    const shadowScale = Math.max(0.35, 1 - ball.z / 260);
+    ctx.fillStyle = `rgba(15,60,30,${0.34 * shadowScale})`;
+    ctx.beginPath(); ctx.ellipse(ball.x, ball.y + 6, 9 * shadowScale + 3, 4 * shadowScale + 1.5, 0, 0, Math.PI * 2); ctx.fill();
+    if (ball.trail.length > 2 && Math.hypot(ball.vx, ball.vy) > 240) {
+      ctx.save();
+      ctx.strokeStyle = ball.dewStrike ? PALETTE.dew : 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = ball.dewStrike ? 4 : 2.5;
+      if (ball.dewStrike) { ctx.shadowColor = PALETTE.dew; ctx.shadowBlur = 14; }
+      ctx.beginPath();
+      ball.trail.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt.x, pt.y - pt.z * 0.55); else ctx.lineTo(pt.x, pt.y - pt.z * 0.55); });
+      ctx.stroke();
+      ctx.restore();
+    }
+    const r = 9.5 + ball.z * 0.028;
+    const by = ball.y - ball.z * 0.55;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(ball.x, by, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = '#17324a';
+    for (let i = 0; i < 5; i += 1) {
+      const a = ball.spin + (i / 5) * Math.PI * 2;
+      ctx.beginPath(); ctx.arc(ball.x + Math.cos(a) * r * 0.55, by + Math.sin(a) * r * 0.55, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(ball.x, by, r * 0.26, 0, Math.PI * 2); ctx.fill();
+    if (ball.dewStrike) {
+      ctx.strokeStyle = PALETTE.dew; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(ball.x, by, r + 4 + Math.sin(state.time * 14) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  function drawConfetti(state) {
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y - c.z * 0.5);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = CONFETTI_COLORS[c.hue];
+      ctx.fillRect(-4, -2, 8, 4);
+      ctx.restore();
+    }
+  }
+
+  function clockText(state) {
+    const m = Math.floor(state.clockMin);
+    return `${m}'`;
+  }
+
+  function drawHud(state, ui) {
+    // Scoreboard pill, top centre over the stand.
+    rr(430, 8, 420, 62, 14);
+    ctx.fillStyle = PALETTE.hud; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = TEAMS[0].kit; ctx.beginPath(); ctx.arc(468, 39, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = TEAMS[1].kit; ctx.beginPath(); ctx.arc(812, 39, 11, 0, Math.PI * 2); ctx.fill();
+    text(`${TEAMS[0].short}  ${state.score[0]} – ${state.score[1]}  ${TEAMS[1].short}`, 640, 32, 27, PALETTE.hudText, 'center', 800);
+    text(`${clockText(state)}  •  ${state.half === 1 ? '1ST HALF' : '2ND HALF'}`, 640, 56, 15, PALETTE.hudMuted, 'center', 700);
+    // Dew Charge meter, top left.
+    rr(16, 8, 252, 62, 12);
+    ctx.fillStyle = PALETTE.hud; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.stroke();
+    text('DEW CHARGE', 30, 24, 13, PALETTE.hudMuted, 'left', 800);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(30, 36, 224, 12);
+    const full = state.charge >= 100;
+    ctx.fillStyle = full ? (Math.sin(state.time * 10) > 0 ? PALETTE.dew : '#ffffff') : PALETTE.dew;
+    ctx.fillRect(30, 36, 224 * (state.charge / 100), 12);
+    text(full ? 'DEW STRIKE READY' : 'Build triangles to charge', 30, 60, 12, full ? PALETTE.dew : PALETTE.hudMuted, 'left', 700);
+    // Active player and match info, top right.
+    rr(1012, 8, 252, 62, 12);
+    ctx.fillStyle = PALETTE.hud; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.stroke();
+    const me = state.players[state.active];
+    text(me ? `${me.name}  #${me.number}` : '', 1026, 24, 15, PALETTE.hudText, 'left', 800);
+    text(`${state.difficulty.name} • ${FORMATIONS[state.formation].name}`, 1026, 44, 12, PALETTE.hudMuted, 'left', 600);
+    text(ui && ui.muted ? 'Sound off (M)' : 'Sound on (M)', 1026, 60, 11, PALETTE.hudMuted, 'left', 600);
+    // Bottom control hints.
+    ctx.fillStyle = 'rgba(16,32,54,0.72)';
+    ctx.fillRect(0, VIEW.height - 30, VIEW.width, 30);
+    text('WASD move • Mouse aim • Click pass • Right click through ball • Hold Space shoot • Shift sprint • Q switch • P pause', 640, VIEW.height - 15, 14, '#eaf3ff', 'center', 600);
+  }
+
+  function drawBanner(state) {
+    const b = state.banner;
+    if (!b) return;
+    const pop = Math.min(1, b.t * 5);
+    const scale = 0.85 + pop * 0.15;
+    ctx.save();
+    ctx.translate(CENTER.x, 300);
+    ctx.scale(scale, scale);
+    const big = b.kind === 'goal';
+    rr(-260, big ? -64 : -46, 520, big ? 128 : 92, 18);
+    ctx.fillStyle = big ? 'rgba(255,210,63,0.96)' : 'rgba(16,32,54,0.9)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+    text(b.text, 0, big ? -22 : -14, big ? 56 : 34, big ? '#17324a' : '#ffffff', 'center', 900);
+    if (b.sub) text(b.sub, 0, big ? 26 : 20, big ? 19 : 16, big ? '#4a3a10' : PALETTE.hudMuted, 'center', 700);
+    ctx.restore();
+  }
+
+  function drawButton(btn, selected, hover) {
+    rr(btn.x, btn.y, btn.w, btn.h, 12);
+    ctx.fillStyle = selected ? '#0fb5a8' : hover ? '#ffe9a8' : '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = selected ? '#0a8a80' : '#c9d6e2'; ctx.lineWidth = 2; ctx.stroke();
+    text(btn.label, btn.x + btn.w / 2, btn.y + btn.h / 2, btn.id === 'kickoff' ? 24 : 17, selected ? '#ffffff' : '#17324a', 'center', 800);
+  }
+
+  function drawTitle(state, ui) {
+    ctx.fillStyle = 'rgba(10,30,55,0.45)';
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+    rr(240, 120, 800, 520, 24);
+    ctx.fillStyle = PALETTE.panel; ctx.fill();
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.stroke();
+    text('MORNING DEW FC', 640, 172, 52, PALETTE.panelText, 'center', 900);
+    text('First light football. Build passing triangles to charge the Dew Strike.', 640, 210, 18, PALETTE.panelMuted, 'center', 600);
+    text('FORMATION  (F)', 640, 332, 15, PALETTE.panelText, 'center', 800);
+    text('DIFFICULTY  (1 2 3)', 640, 424, 15, PALETTE.panelText, 'center', 800);
+    const buttons = getButtons(SCREEN_TITLE);
+    for (const btn of buttons) {
+      const selected = (btn.id === `formation-${ui.formation}`) || (btn.id === `difficulty-${ui.difficulty}`);
+      drawButton(btn, selected, ui.hoverId === btn.id);
+    }
+    text('WASD or arrows move • Mouse aims • Click passes • Right click plays a through ball', 640, 516, 15, PALETTE.panelText, 'center', 600);
+    text('Hold Space to charge a lobbed shot • Shift sprints • Q switches player • P pauses', 640, 540, 15, PALETTE.panelText, 'center', 600);
+    text('7v7 • Two halves • Ninety minutes in about two • Press Enter to kick off', 640, 650 - 26, 14, PALETTE.panelMuted, 'center', 600);
+  }
+
+  function drawPaused(state, ui) {
+    ctx.fillStyle = 'rgba(10,30,55,0.55)';
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+    rr(390, 250, 500, 340, 22);
+    ctx.fillStyle = PALETTE.panel; ctx.fill();
+    text('PAUSED', 640, 300, 40, PALETTE.panelText, 'center', 900);
+    text(`${TEAMS[0].name} ${state.score[0]} – ${state.score[1]} ${TEAMS[1].name} • ${clockText(state)}`, 640, 338, 17, PALETTE.panelMuted, 'center', 700);
+    for (const btn of getButtons(SCREEN_PAUSED)) drawButton(btn, false, ui.hoverId === btn.id);
+  }
+
+  function drawOver(state, ui) {
+    ctx.fillStyle = 'rgba(10,30,55,0.45)';
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+    rr(290, 130, 700, 540, 24);
+    ctx.fillStyle = PALETTE.panel; ctx.fill();
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.stroke();
+    text('FULL TIME', 640, 182, 44, PALETTE.panelText, 'center', 900);
+    text(`${TEAMS[0].short}  ${state.score[0]} – ${state.score[1]}  ${TEAMS[1].short}`, 640, 232, 40, PALETTE.panelText, 'center', 900);
+    const line = state.score[0] > state.score[1] ? `${TEAMS[0].name} win the morning.` : state.score[1] > state.score[0] ? `${TEAMS[1].name} take the points.` : 'Honours even at full time.';
+    text(line, 640, 268, 18, PALETTE.panelMuted, 'center', 700);
+    const totalPoss = Math.max(0.01, state.stats[0].possession + state.stats[1].possession);
+    const rows = [
+      ['Shots', state.stats[0].shots, state.stats[1].shots],
+      ['On target', state.stats[0].onTarget, state.stats[1].onTarget],
+      ['Passes', state.stats[0].passes, state.stats[1].passes],
+      ['Possession', `${Math.round((state.stats[0].possession / totalPoss) * 100)}%`, `${Math.round((state.stats[1].possession / totalPoss) * 100)}%`],
+      ['Triangles built', state.stats[0].triangles, state.stats[1].triangles],
+      ['Saves', state.stats[0].saves, state.stats[1].saves],
+    ];
+    text(TEAMS[0].short, 470, 306, 16, TEAMS[0].kitDark, 'center', 800);
+    text(TEAMS[1].short, 810, 306, 16, TEAMS[1].kitDark, 'center', 800);
+    rows.forEach((row, i) => {
+      const y = 336 + i * 36;
+      if (i % 2 === 0) { ctx.fillStyle = 'rgba(23,50,74,0.05)'; ctx.fillRect(340, y - 16, 600, 32); }
+      text(String(row[1]), 470, y, 19, PALETTE.panelText, 'center', 800);
+      text(row[0], 640, y, 16, PALETTE.panelMuted, 'center', 700);
+      text(String(row[2]), 810, y, 19, PALETTE.panelText, 'center', 800);
+    });
+    for (const btn of getButtons(SCREEN_OVER)) drawButton(btn, false, ui.hoverId === btn.id);
+  }
+
+  function draw(state, screen, ui) {
+    drawSky(state);
+    drawStands(state);
+    drawPitch(state);
+    drawLanes(state, ui);
+    const sorted = [...state.players].sort((a, b) => a.y - b.y);
+    for (const p of sorted) drawPlayer(state, p);
+    drawBall(state);
+    drawConfetti(state);
+    if (screen === SCREEN_PLAY || screen === SCREEN_PAUSED) drawActive(state);
+    drawHud(state, ui);
+    if (screen === SCREEN_PLAY) drawBanner(state);
+    if (screen === SCREEN_TITLE) drawTitle(state, ui);
+    else if (screen === SCREEN_PAUSED) drawPaused(state, ui);
+    else if (screen === SCREEN_OVER) drawOver(state, ui);
+  }
+
+  return { draw };
+}
