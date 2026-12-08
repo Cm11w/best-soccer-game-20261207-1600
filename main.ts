@@ -3,10 +3,11 @@
 // and its ES modules, no library and no network request), and the program hands it in. It copies
 // game/ and screenshots/ from beside this file to /output and writes /output/dossier.json, the
 // summary the judge reads, with the vendored make.fun library. The game is a complete 7v7 soccer
-// match at first light: triangle passing that charges a lobbed Dew Strike, two man pressing,
+// match at first light: build passing triangles to charge the lobbed Dew Strike, two man pressing,
 // stamina sprinting, diving keepers, throw ins, corners and goal kicks, a ninety minute clock
-// over two halves, and full time statistics. Four screenshots of real gameplay sit in
-// screenshots/ (the first by name, the kickoff, is the cover).
+// over two halves, a three round Dew Cup, live commentary, and full time statistics. Four
+// screenshots of real gameplay sit in screenshots/ (the first by name is the cover: a triangle
+// completing at the edge of the box with the Dew Strike lined up).
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

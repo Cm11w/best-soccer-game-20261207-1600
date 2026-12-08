@@ -1,12 +1,20 @@
 [![make.fun bounty](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600) [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/Cm11w/best-soccer-game-20261207-1600/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600) [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/Cm11w/best-soccer-game-20261207-1600/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 
-# Morning Dew FC
+# Morning Dew FC — build passing triangles to charge the Dew Strike
 
-First light football. A complete 7v7 soccer match in the browser: two teams, two netted goals, a striped morning pitch with dew sparkle, a scoreboard and a ninety minute clock that runs in about two real minutes over two halves, and a full time whistle with match statistics.
+First light football. A complete 7v7 soccer match in the browser: 14 humanoid players with readable kits, two netted goals, a striped morning pitch with dew sparkle, a live scoreboard and commentary ticker, and a ninety minute clock that runs in about two real minutes over two halves, ending in a full time statistics panel.
 
 ## The Dew Strike
 
-Build passing triangles to charge the Dew meter. When three different teammates touch the ball in sequence, the triangle glows on the pitch and the meter jumps. At full charge your next shot becomes a Dew Strike: a faster, higher lobbed shot with a glowing trail that leaves the keeper at full stretch. Patient build up play beats hopeful punts.
+Build passing triangles to charge the Dew meter. When three different teammates touch the ball in sequence, the triangle fills with light on the pitch, a counter chip tallies it, and the meter jumps by 34. At full charge your next shot becomes a Dew Strike: a faster, higher lobbed shot with a glowing trail that leaves the keeper at full stretch. Patient build up play beats hopeful punts.
+
+## The Dew Cup
+
+Win a match to advance through three Dew Cup rounds. The HUD chip tracks your round, the commentary calls every triangle and goal, and the full time panel reports your cup progress beside shots, passes, possession, triangles built, and saves.
+
+## Depth at a glance
+
+7v7 against a pressing AI, triangle passing and through balls, two man pressing with cover, stamina sprinting and tackling, charged lobbed shots with a shrinking ball shadow, diving and parrying keepers, throw ins, corners with headers, goal kicks, shots off the post, goal celebrations with confetti and a crowd wave, half time with teams changing ends, three formations, three difficulties, a three round Dew Cup, live commentary, and full time statistics.
 
 ## How to play
 
