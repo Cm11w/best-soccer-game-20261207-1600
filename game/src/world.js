@@ -27,8 +27,9 @@ export function createWorld(random) {
     charge: 0, chargeIdle: 0, touchSeq: [], triangleFx: null,
     stats: [freshStats(), freshStats()],
     restart: null, cross: null, banner: null, fx: [], confetti: [],
-    crowdExcite: 0, scorer: '', lastScorerTeam: -1, celebrateT: 0,
-    commentary: 'First light at Dew Park. Build triangles to charge the Dew Strike.',
+    crowdExcite: 0, scorer: '', scorerMinute: -1, lastScorerTeam: -1, celebrateT: 0,
+    possWindow: [], momentumShare: 0.5,
+    commentary: 'First light at Morning Dew Park. Build triangles to charge the Dew Strike.',
     cupRound: 1, cupWins: 0, cupDone: false, headline: null, headlineAt: -99,
     helpers: null, input: emptyInput(),
   };
@@ -130,7 +131,7 @@ export function createWorld(random) {
       state.charge = clamp(state.charge + TRIANGLE.gain, 0, 100);
       state.chargeIdle = 0;
       state.stats[0].triangles += 1;
-      state.commentary = `Triangle ${state.stats[0].triangles} complete. Dew Charge ${Math.round(state.charge)} percent.`;
+      state.commentary = `${p.name} completes triangle ${state.stats[0].triangles}. Dew Charge ${Math.round(state.charge)} percent.`;
       if (state.charge >= 100) {
         state.headline = { text: 'DEW STRIKE READY', sub: 'Hold Space and let it fly' };
         state.headlineAt = state.time;
@@ -413,6 +414,7 @@ export function createWorld(random) {
           ball.shotBy = -1; ball.dewStrike = false; ball.pickupCd = 0.3;
           ball.lastTouchTeam = gk.team; ball.lastTouchPlayer = gk.index;
           state.stats[gk.team].saves += 1;
+          state.commentary = `${gk.name} stretches and parries it away. What a save.`;
           fx('save');
           state.crowdExcite = Math.min(1, state.crowdExcite + 0.45);
           return;
@@ -466,6 +468,7 @@ export function createWorld(random) {
     state.score[team] += 1;
     const scorerIdx = ball.shotBy >= 0 ? ball.shotBy : ball.lastTouchPlayer;
     state.scorer = scorerIdx >= 0 ? state.players[scorerIdx].name : '';
+    state.scorerMinute = Math.floor(state.clockMin);
     state.lastScorerTeam = team;
     state.phase = 'goal'; state.phaseT = 0; state.celebrateT = 0;
     state.crowdExcite = 1;
@@ -713,6 +716,13 @@ export function createWorld(random) {
     const owner = state.ball.owner >= 0 ? state.players[state.ball.owner] : null;
     if (owner) {
       state.stats[owner.team].possession += dt;
+      // Momentum is a display stat: possession share over the last twenty
+      // real seconds. It never feeds back into any simulation rule.
+      state.possWindow.push({ t: state.time, team: owner.team, dt });
+      while (state.possWindow.length && state.time - state.possWindow[0].t > 20) state.possWindow.shift();
+      let m0 = 0; let m1 = 0;
+      for (const w of state.possWindow) { if (w.team === 0) m0 += w.dt; else m1 += w.dt; }
+      state.momentumShare = m0 + m1 > 0.01 ? m0 / (m0 + m1) : 0.5;
       if (owner.role === 'GK') {
         owner.holdT -= dt;
         if (owner.team === 0 && state.input.pass) {
@@ -751,6 +761,8 @@ export function createWorld(random) {
     state.half = 1; state.clockMin = 0; state.time = 0;
     state.score = [0, 0]; state.charge = 0; state.chargeIdle = 0; state.touchSeq = [];
     state.stats = [freshStats(), freshStats()];
+    state.possWindow = []; state.momentumShare = 0.5;
+    state.scorer = ''; state.scorerMinute = -1; state.lastScorerTeam = -1;
     state.confetti = []; state.fx = []; state.triangleFx = null; state.crowdExcite = 0.2;
     state.shotCharge = 0; state.charging = false;
     if (opts.cupReset) { state.cupRound = 1; state.cupWins = 0; state.cupDone = false; }

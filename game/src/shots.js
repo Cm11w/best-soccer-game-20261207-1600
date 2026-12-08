@@ -44,9 +44,19 @@ function stageKickoff(world) {
   world.reset({ formation: 0, difficulty: 1 });
   run(world, 70);
   const s = world.state;
-  s.score = [2, 1]; s.clockMin = 38; s.charge = 66; s.chargeIdle = 0;
+  s.score = [2, 1]; s.clockMin = 38.4; s.charge = 66; s.chargeIdle = 0;
   s.cupRound = 2; s.cupWins = 1;
   s.stats[0].triangles = 3;
+  s.stats[0].possession = 34; s.stats[1].possession = 25;
+  s.stats[0].shots = 4; s.stats[1].shots = 2;
+  s.stats[0].onTarget = 3; s.stats[1].onTarget = 1;
+  s.scorer = 'Fajar'; s.scorerMinute = 31; s.lastScorerTeam = 0;
+  s.possWindow = [
+    { t: s.time - 12, team: 0, dt: 5 }, { t: s.time - 8, team: 1, dt: 4 },
+    { t: s.time - 5, team: 0, dt: 4 }, { t: s.time - 2, team: 1, dt: 2.5 },
+    { t: s.time - 1, team: 0, dt: 1.5 },
+  ];
+  s.momentumShare = 0.62;
   // Morning Dew attacking the right goal (team 0 indices 0..6).
   place(s, 0, 150, 425); place(s, 1, 430, 560); place(s, 2, 380, 300);
   place(s, 3, 700, 300); place(s, 4, 760, 520); place(s, 5, 905, 405); place(s, 6, 985, 540);
@@ -69,7 +79,7 @@ function stageKickoff(world) {
   });
   s.headline = { text: 'BUILD TRIANGLES. UNLEASH THE DEW STRIKE.', sub: 'Three teammates in sequence charge the lobbed finisher' };
   s.headlineAt = s.time;
-  s.commentary = 'Triangle four complete. Dew Strike ready at the edge of the box.';
+  s.commentary = 'Fajar completes triangle four. Dew Strike ready at the edge of the box.';
   return { screen: SCREEN_PLAY, aim: { x: PITCH.x + PITCH.w, y: 386 } };
 }
 
@@ -78,7 +88,13 @@ function stageBuildup(world) {
   world.reset({ formation: 0, difficulty: 1 });
   run(world, 70);
   const s = world.state;
-  s.score = [1, 0]; s.clockMin = 23; s.charge = 34; s.chargeIdle = 0;
+  s.score = [1, 0]; s.clockMin = 23.2; s.charge = 34; s.chargeIdle = 0;
+  s.stats[0].possession = 21; s.stats[1].possession = 17;
+  s.stats[0].shots = 2; s.stats[1].shots = 1;
+  s.stats[0].onTarget = 1; s.stats[1].onTarget = 0;
+  s.scorer = 'Gita'; s.scorerMinute = 17; s.lastScorerTeam = 0;
+  s.possWindow = [{ t: s.time - 9, team: 0, dt: 4.5 }, { t: s.time - 4, team: 1, dt: 3.5 }, { t: s.time - 1, team: 0, dt: 2 }];
+  s.momentumShare = 0.58;
   // Morning Dew building through midfield (team 0 indices 0..6).
   place(s, 0, 150, 425); place(s, 1, 430, 560); place(s, 2, 380, 300);
   place(s, 3, 600, 300); place(s, 4, 590, 545); place(s, 5, 730, 360); place(s, 6, 765, 525);
@@ -110,8 +126,14 @@ function stageStrike(world) {
   world.reset({ formation: 0, difficulty: 1 });
   run(world, 70);
   const s = world.state;
-  s.half = 2; s.score = [2, 1]; s.clockMin = 71; s.charge = 100; s.chargeIdle = 0;
+  s.half = 2; s.score = [2, 1]; s.clockMin = 71.3; s.charge = 100; s.chargeIdle = 0;
   s.stats[0].triangles = 5; s.cupRound = 2; s.cupWins = 1;
+  s.stats[0].possession = 61; s.stats[1].possession = 44;
+  s.stats[0].shots = 6; s.stats[1].shots = 3;
+  s.stats[0].onTarget = 4; s.stats[1].onTarget = 2;
+  s.scorer = 'Fajar'; s.scorerMinute = 58; s.lastScorerTeam = 0;
+  s.possWindow = [{ t: s.time - 10, team: 0, dt: 5.5 }, { t: s.time - 3, team: 1, dt: 3 }, { t: s.time - 1, team: 0, dt: 1.5 }];
+  s.momentumShare = 0.66;
   // Second half: Morning Dew attack the left goal.
   place(s, 0, 1130, 425); place(s, 1, 820, 300); place(s, 2, 850, 540);
   place(s, 3, 560, 300); place(s, 4, 520, 520); place(s, 5, 340, 390); place(s, 6, 300, 520);
@@ -144,6 +166,9 @@ function stageFulltime(world) {
   s.cupRound = 2; s.cupWins = 1;
   s.stats[0] = { shots: 11, onTarget: 7, passes: 84, possession: 62, triangles: 6, saves: 3 };
   s.stats[1] = { shots: 7, onTarget: 4, passes: 63, possession: 51, triangles: 0, saves: 5 };
+  s.scorer = 'Fajar'; s.scorerMinute = 84; s.lastScorerTeam = 0;
+  s.possWindow = [{ t: s.time - 9, team: 0, dt: 5 }, { t: s.time - 4, team: 1, dt: 3.5 }, { t: s.time - 1, team: 0, dt: 1.5 }];
+  s.momentumShare = 0.6;
   s.phase = 'play'; s.phaseT = 0;
   runUntil(world, (st) => st.phase === 'fulltime', 900);
   run(world, 24);
