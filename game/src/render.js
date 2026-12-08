@@ -1,13 +1,16 @@
 // Morning Dew FC rendering: a bright first light stadium drawn entirely with
-// canvas shapes. Sky, sun and drifting clouds, two stands of bouncing
-// supporters, advertising boards naming Morning Dew Park and the Dew Cup, a
-// dew sparkled striped pitch with full markings and netted goals, readable
-// kits with numbers, a ball that grows and casts a shrinking shadow as it
-// lobs, glowing triangle pass lanes, confetti, the scoreboard with a running
-// match clock and last scorer, live possession, shots and momentum HUD, a
-// radar minimap, ball carrier name tags, the Dew Charge meter, banners, and
-// the title, pause and full time panels. Button rectangles live here so
-// drawing and clicking agree.
+// canvas shapes, framed edge to edge like a broadcast. One slim HUD bar and
+// one stats strip sit over two dense stands of bouncing supporters, stadium
+// side panels name the venue, advertising boards name Morning Dew Park and
+// the Dew Cup, and the dew sparkled striped pitch fills the frame between
+// them with full markings and netted goals. Players are drawn large so kits
+// and numbers read at speed, the ball grows and casts a shrinking shadow as
+// it lobs, triangle pass lanes glow and fill, and the HUD carries the
+// scoreboard with a running match clock and last scorer, live possession,
+// shots and momentum, the Riverstone Rovers style readout, a radar minimap,
+// ball carrier name tags, the Dew Charge meter, a slim headline pill that
+// never covers the action, banners, and the title, pause and full time
+// panels. Button rectangles live here so drawing and clicking agree.
 
 import { CENTER, DIFFICULTIES, FONT, FORMATIONS, GOAL, PALETTE, PITCH, PLAYER_R, TEAMS, VIEW } from './config.js';
 import { createRandom } from './random.js';
@@ -41,12 +44,12 @@ export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   const rand = createRandom(20261207);
   const crowd = [];
-  for (let i = 0; i < 1750; i += 1) {
-    const top = i < 950;
+  for (let i = 0; i < 2400; i += 1) {
+    const top = i < 1150;
     crowd.push({
-      x: 16 + rand() * (VIEW.width - 32),
-      y: top ? 47 + rand() * 62 : 722 + rand() * 64,
-      r: 2.7 + rand() * 2.1,
+      x: 8 + rand() * (VIEW.width - 16),
+      y: top ? 86 + rand() * 20 : 690 + rand() * 36,
+      r: 2.2 + rand() * 1.7,
       color: CROWD_COLORS[Math.floor(rand() * CROWD_COLORS.length)],
       phase: rand() * Math.PI * 2,
     });
@@ -56,7 +59,7 @@ export function createRenderer(canvas) {
     dew.push({ x: PITCH.x + rand() * PITCH.w, y: PITCH.y + rand() * PITCH.h, phase: rand() * Math.PI * 2 });
   }
   const clouds = [];
-  for (let i = 0; i < 5; i += 1) clouds.push({ x: rand() * VIEW.width, y: 8 + rand() * 20, s: 0.55 + rand() * 0.6, v: 4 + rand() * 7 });
+  for (let i = 0; i < 5; i += 1) clouds.push({ x: rand() * VIEW.width, y: 88 + rand() * 10, s: 0.3 + rand() * 0.3, v: 4 + rand() * 7 });
 
   function rr(x, y, w, h, r) {
     ctx.beginPath();
@@ -77,26 +80,18 @@ export function createRenderer(canvas) {
   }
 
   function drawSky(state) {
+    // First light base behind the stadium frame. The HUD bar, stands, side
+    // panels and pitch cover almost all of it, so the frame reads as one
+    // full stadium with no empty margin. A small sun and drifting clouds
+    // sit in the top stand band as the morning signature.
     const g = ctx.createLinearGradient(0, 0, 0, 160);
     g.addColorStop(0, PALETTE.skyTop); g.addColorStop(0.55, PALETTE.skyMid); g.addColorStop(1, PALETTE.skyLow);
     ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW.width, VIEW.height);
-    // Sun with soft rays, low in the morning sky between the HUD panels.
-    const sx = 348; const sy = 30;
-    ctx.save();
-    ctx.globalAlpha = 0.4; ctx.fillStyle = PALETTE.sun;
-    for (let i = 0; i < 8; i += 1) {
-      const a = (i / 8) * Math.PI * 2 + state.time * 0.05;
-      ctx.beginPath();
-      ctx.moveTo(sx + Math.cos(a) * 20, sy + Math.sin(a) * 20);
-      ctx.lineTo(sx + Math.cos(a + 0.12) * 34, sy + Math.sin(a + 0.12) * 34);
-      ctx.lineTo(sx + Math.cos(a - 0.12) * 34, sy + Math.sin(a - 0.12) * 34);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
+    const sx = 1236; const sy = 96;
     ctx.fillStyle = PALETTE.sun;
-    ctx.beginPath(); ctx.arc(sx, sy, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 10, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = PALETTE.sunCore;
-    ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = PALETTE.cloud;
     for (const c of clouds) {
       const x = ((c.x + state.time * c.v) % (VIEW.width + 220)) - 110;
@@ -109,19 +104,50 @@ export function createRenderer(canvas) {
   }
 
   function drawStands(state) {
-    ctx.fillStyle = PALETTE.standDark;
-    ctx.fillRect(0, 118, VIEW.width, 14);
-    ctx.fillRect(0, 706, VIEW.width, 14);
+    // Slim dense stands: a 28 pixel top band and a 44 pixel bottom band of
+    // supporters behind the boards, plus stadium side panels that carry the
+    // venue names down both touchline ends so the frame is full to its edges.
     ctx.fillStyle = PALETTE.stand;
-    ctx.fillRect(0, 42, VIEW.width, 78);
-    ctx.fillRect(0, 720, VIEW.width, 80);
+    ctx.fillRect(0, 82, VIEW.width, 28);
+    ctx.fillRect(0, 686, VIEW.width, 44);
     ctx.fillStyle = PALETTE.roof;
-    ctx.fillRect(0, 34, VIEW.width, 10);
-    ctx.fillRect(0, 790, VIEW.width, 10);
+    ctx.fillRect(0, 82, VIEW.width, 4);
+    ctx.fillRect(0, 726, VIEW.width, 4);
+    ctx.fillStyle = PALETTE.standDark;
+    ctx.fillRect(0, PITCH.y, PITCH.x, PITCH.h);
+    ctx.fillRect(PITCH.x + PITCH.w, PITCH.y, VIEW.width - PITCH.x - PITCH.w, PITCH.h);
+    ctx.save();
+    ctx.fillStyle = '#ffd23f';
+    ctx.font = `800 13px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.translate(18, 238); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('MORNING DEW PARK', 0, 0);
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = '#ff9d94';
+    ctx.font = `800 13px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.translate(1262, 238); ctx.rotate(Math.PI / 2);
+    ctx.fillText('RIVERSTONE END', 0, 0);
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = '#bcd6f5';
+    ctx.font = `800 12px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.translate(18, 566); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('DEW CUP', 0, 0);
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = '#bcd6f5';
+    ctx.font = `800 12px ${FONT}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.translate(1262, 566); ctx.rotate(Math.PI / 2);
+    ctx.fillText('FIRST LIGHT', 0, 0);
+    ctx.restore();
     const excite = state.crowdExcite;
     for (const fan of crowd) {
-      const bounce = Math.abs(Math.sin(state.time * (3 + excite * 5) + fan.phase)) * (1 + excite * 4.5);
-      const wave = excite > 0.65 ? Math.max(0, Math.sin(fan.x * 0.012 - state.time * 5)) * 7 * excite : 0;
+      const bounce = Math.abs(Math.sin(state.time * (3 + excite * 5) + fan.phase)) * (1 + excite * 3.5);
+      const wave = excite > 0.65 ? Math.max(0, Math.sin(fan.x * 0.012 - state.time * 5)) * 5 * excite : 0;
       ctx.fillStyle = fan.color;
       ctx.beginPath(); ctx.arc(fan.x, fan.y - bounce - wave, fan.r, 0, Math.PI * 2); ctx.fill();
     }
@@ -138,8 +164,8 @@ export function createRenderer(canvas) {
 
   function drawBoards() {
     const rows = [
-      { boards: BOARDS_TOP, y: 131, h: 19 },
-      { boards: BOARDS_BOTTOM, y: 701, h: 19 },
+      { boards: BOARDS_TOP, y: 110, h: 16 },
+      { boards: BOARDS_BOTTOM, y: 670, h: 16 },
     ];
     for (const row of rows) {
       const w = VIEW.width / row.boards.length;
@@ -148,20 +174,17 @@ export function createRenderer(canvas) {
         ctx.fillRect(i * w, row.y, w, row.h);
         ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1;
         ctx.strokeRect(i * w + 0.5, row.y + 0.5, w - 1, row.h - 1);
-        text(board[0], i * w + w / 2, row.y + row.h / 2 + 0.5, 12.5, '#ffffff', 'center', 800);
+        text(board[0], i * w + w / 2, row.y + row.h / 2 + 0.5, 11, '#ffffff', 'center', 800);
       });
     }
   }
 
   function drawPitch(state) {
-    const stripes = 12;
+    const stripes = 14;
     for (let i = 0; i < stripes; i += 1) {
       ctx.fillStyle = i % 2 ? PALETTE.pitchB : PALETTE.pitchA;
       ctx.fillRect(PITCH.x + (PITCH.w / stripes) * i, PITCH.y, PITCH.w / stripes + 1, PITCH.h);
     }
-    ctx.fillStyle = PALETTE.pitchEdge;
-    ctx.fillRect(PITCH.x - 10, PITCH.y - 10, PITCH.w + 20, 10);
-    ctx.fillRect(PITCH.x - 10, PITCH.y + PITCH.h, PITCH.w + 20, 10);
     // Dew sparkles twinkling in the first light.
     ctx.fillStyle = '#ffffff';
     for (const d of dew) {
@@ -191,15 +214,15 @@ export function createRenderer(canvas) {
     const { x, y, w, h } = PITCH;
     ctx.strokeRect(x, y + off, w, h);
     ctx.beginPath(); ctx.moveTo(CENTER.x, y + off); ctx.lineTo(CENTER.x, y + h + off); ctx.stroke();
-    ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y + off, 74, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y + off, 82, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y + off, 4, 0, Math.PI * 2); ctx.stroke();
     for (const side of [0, 1]) {
       const gx = side ? x + w : x;
       const dir = side ? -1 : 1;
-      ctx.strokeRect(side ? gx - 132 : gx, CENTER.y - 150 + off, 132, 300);
-      ctx.strokeRect(side ? gx - 52 : gx, CENTER.y - 82 + off, 52, 164);
-      ctx.beginPath(); ctx.arc(gx + dir * 92, CENTER.y + off, 3.5, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(gx + dir * 92, CENTER.y + off, 56, side ? Math.PI * 0.72 : -Math.PI * 0.28, side ? Math.PI * 1.28 : Math.PI * 0.28); ctx.stroke();
+      ctx.strokeRect(side ? gx - 150 : gx, CENTER.y - 160 + off, 150, 320);
+      ctx.strokeRect(side ? gx - 56 : gx, CENTER.y - 88 + off, 56, 176);
+      ctx.beginPath(); ctx.arc(gx + dir * 104, CENTER.y + off, 3.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(gx + dir * 104, CENTER.y + off, 62, side ? Math.PI * 0.72 : -Math.PI * 0.28, side ? Math.PI * 1.28 : Math.PI * 0.28); ctx.stroke();
     }
     for (const [cx, cy, a0] of [[x, y, 0], [x + w, y, Math.PI / 2], [x + w, y + h, Math.PI], [x, y + h, Math.PI * 1.5]]) {
       ctx.beginPath(); ctx.arc(cx, cy + off, 12, a0, a0 + Math.PI / 2); ctx.stroke();
@@ -243,8 +266,8 @@ export function createRenderer(canvas) {
       ctx.shadowColor = PALETTE.dew; ctx.shadowBlur = 14;
       ctx.stroke();
       ctx.shadowBlur = 0;
-      const cx = (fx.pts[0].x + fx.pts[1].x + fx.pts[2].x) / 3;
-      const cy = (fx.pts[0].y + fx.pts[1].y + fx.pts[2].y) / 3;
+      const cx = (fx.pts[0].x + fx.pts[1].x + fx.pts[2].x) / 3 - 52;
+      const cy = (fx.pts[0].y + fx.pts[1].y + fx.pts[2].y) / 3 - 30;
       const label = `TRIANGLE ${state.stats[0].triangles}  +34 DEW`;
       ctx.font = `800 15px ${FONT}`;
       const w = ctx.measureText(label).width + 22;
@@ -292,25 +315,45 @@ export function createRenderer(canvas) {
     }
   }
 
+  // Players render at one and a half times token size: about sixty pixels
+  // tall on the logical frame, so kits, numbers and the diving keeper read
+  // clearly in every screenshot and at full match speed.
+  const PLAYER_SCALE = 1.55;
+
   function drawPlayer(state, p) {
     const team = TEAMS[p.team];
-    const bounce = p.celebrate > 0 ? Math.abs(Math.sin(state.time * 9 + p.index)) * 7 : 0;
+    const bounce = p.celebrate > 0 ? Math.abs(Math.sin(state.time * 9 + p.index)) * 9 : 0;
     const y = p.y - bounce;
     ctx.fillStyle = 'rgba(15,60,30,0.32)';
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + 17, 15, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 26, 23, 8, 0, 0, Math.PI * 2); ctx.fill();
     const diving = p.diveT > 0.08;
     if (diving) {
+      // Full stretch dive: body elongated toward the ball side, gloves
+      // reaching for the corner, legs trailing behind. The reach flips with
+      // the goal being defended and tilts with the dive direction.
+      const reach = p.x > CENTER.x ? -1 : 1;
+      const up = p.diveToY < p.diveFromY ? -1 : 1;
       ctx.save();
       ctx.translate(p.x, y);
-      ctx.rotate(p.diveToY < p.diveFromY ? -Math.PI / 2.4 : Math.PI / 2.4);
-      ctx.fillStyle = team.gkKit;
-      rr(-26, -10, 52, 20, 9); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.scale(PLAYER_SCALE * reach, PLAYER_SCALE);
+      ctx.strokeStyle = PALETTE.skin[p.index % 4]; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(16, up * 4); ctx.lineTo(38, up * 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(16, up * 8); ctx.lineTo(36, up * 20); ctx.stroke();
+      ctx.fillStyle = '#17324a';
+      ctx.fillRect(36, up * 12 - 1.5, 7, 3.4);
+      ctx.fillRect(34, up * 20 - 1.5, 7, 3.4);
+      ctx.strokeStyle = team.gkKit; ctx.lineWidth = 15;
+      ctx.beginPath(); ctx.moveTo(20, up * 6); ctx.lineTo(-16, up * -8); ctx.stroke();
+      ctx.strokeStyle = PALETTE.skin[p.index % 4]; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-12, up * -6); ctx.lineTo(-30, up * -16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-12, up * -3); ctx.lineTo(-28, up * -8); ctx.stroke();
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(29, -6, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(29, 6, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-32, up * -17, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-30, up * -8, 5.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = PALETTE.skin[p.index % 4];
-      ctx.beginPath(); ctx.arc(-22, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-20, up * -10, 6.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PALETTE.hair[p.index % 4];
+      ctx.beginPath(); ctx.arc(-21, up * -12, 5, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
       ctx.restore();
       return;
     }
@@ -324,6 +367,7 @@ export function createRenderer(canvas) {
     const shirt = p.role === 'GK' ? team.gkKit : team.kit;
     ctx.save();
     ctx.translate(p.x, y);
+    ctx.scale(PLAYER_SCALE, PLAYER_SCALE);
     // Legs and boots.
     ctx.strokeStyle = skin; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-3.5, 8); ctx.lineTo(-3.5 + run * 5 * flip, 16); ctx.stroke();
@@ -332,7 +376,7 @@ export function createRenderer(canvas) {
     ctx.fillRect(-6.5 + run * 5 * flip, 15.4, 6.5, 3);
     ctx.fillRect(1.5 - run * 5 * flip, 15.4, 6.5, 3);
     // Shorts.
-    ctx.fillStyle = p.team === 0 ? team.shorts : team.shorts;
+    ctx.fillStyle = team.shorts;
     rr(-8.5, 3.5, 17, 7.5, 2.5); ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 1.2; ctx.stroke();
     // Arms swinging opposite the legs.
@@ -352,43 +396,43 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.arc(flip * 0.4, -19.6, 5.2, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
     ctx.fillRect(-5.2 + flip * 0.4, -20.4, 10.4, 3.2);
     ctx.restore();
-    text(String(p.number), p.x, y + 1.6, 11.5, '#ffffff', 'center', 900);
+    text(String(p.number), p.x, y + 2.5, 17, '#ffffff', 'center', 900);
     if (p.kickAnimT > 0) {
-      ctx.strokeStyle = '#17324a'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#17324a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(p.x, y + 10);
-      ctx.lineTo(p.x + Math.cos(p.facing) * 19, y + 10 + Math.sin(p.facing) * 15);
+      ctx.moveTo(p.x, y + 15);
+      ctx.lineTo(p.x + Math.cos(p.facing) * 29, y + 15 + Math.sin(p.facing) * 22);
       ctx.stroke();
     }
     if (p.lungeT > 0) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.arc(p.x, y, PLAYER_R + 9, p.facing - 0.7, p.facing + 0.7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, y, PLAYER_R + 18, p.facing - 0.7, p.facing + 0.7); ctx.stroke();
     }
   }
 
   function drawActive(state) {
     const me = state.players[state.active];
     if (!me) return;
-    const pulse = 18 + Math.sin(state.time * 6) * 2;
-    ctx.strokeStyle = PALETTE.accent; ctx.lineWidth = 3;
+    const pulse = 27 + Math.sin(state.time * 6) * 2.5;
+    ctx.strokeStyle = PALETTE.accent; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.arc(me.x, me.y, pulse, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = PALETTE.accent;
     ctx.beginPath();
-    ctx.moveTo(me.x, me.y - 26); ctx.lineTo(me.x - 7, me.y - 36); ctx.lineTo(me.x + 7, me.y - 36);
+    ctx.moveTo(me.x, me.y - 40); ctx.lineTo(me.x - 9, me.y - 52); ctx.lineTo(me.x + 9, me.y - 52);
     ctx.closePath(); ctx.fill();
     // Stamina bar above the controlled player.
     ctx.fillStyle = 'rgba(10,25,40,0.55)';
-    ctx.fillRect(me.x - 17, me.y - 24, 34, 5);
+    ctx.fillRect(me.x - 25, me.y - 38, 50, 6);
     ctx.fillStyle = me.stamina > 25 ? '#7ee787' : '#ffb020';
-    ctx.fillRect(me.x - 16, me.y - 23, 32 * (me.stamina / 100), 3);
+    ctx.fillRect(me.x - 24, me.y - 37, 48 * (me.stamina / 100), 4);
     if (state.charging) {
       const c = state.shotCharge;
       ctx.fillStyle = 'rgba(10,25,40,0.6)';
-      ctx.fillRect(me.x - 26, me.y - 46, 52, 8);
+      ctx.fillRect(me.x - 38, me.y - 68, 76, 10);
       ctx.fillStyle = c < 0.6 ? '#7ee787' : c < 0.9 ? '#ffd23f' : '#ff6b5e';
-      ctx.fillRect(me.x - 25, me.y - 45, 50 * c, 6);
+      ctx.fillRect(me.x - 37, me.y - 67, 74 * c, 8);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(me.x - 25 + 50 * 0.9, me.y - 46, 2, 8);
+      ctx.fillRect(me.x - 37 + 74 * 0.9, me.y - 68, 2, 10);
     }
   }
 
@@ -396,7 +440,7 @@ export function createRenderer(canvas) {
     const ball = state.ball;
     const shadowScale = Math.max(0.35, 1 - ball.z / 260);
     ctx.fillStyle = `rgba(15,60,30,${0.34 * shadowScale})`;
-    ctx.beginPath(); ctx.ellipse(ball.x, ball.y + 6, 9 * shadowScale + 3, 4 * shadowScale + 1.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ball.x, ball.y + 8, 12 * shadowScale + 4, 5 * shadowScale + 2, 0, 0, Math.PI * 2); ctx.fill();
     if (ball.trail.length > 2 && Math.hypot(ball.vx, ball.vy) > 240) {
       ctx.save();
       ctx.strokeStyle = ball.dewStrike ? PALETTE.dew : 'rgba(255,255,255,0.55)';
@@ -407,7 +451,7 @@ export function createRenderer(canvas) {
       ctx.stroke();
       ctx.restore();
     }
-    const r = 11.5 + ball.z * 0.030;
+    const r = 15 + ball.z * 0.034;
     const by = ball.y - ball.z * 0.55;
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(ball.x, by, r, 0, Math.PI * 2); ctx.fill();
@@ -448,91 +492,84 @@ export function createRenderer(canvas) {
   }
 
   function drawHud(state, ui) {
-    // Scoreboard pill, top centre over the stand.
-    rr(430, 8, 420, 66, 14);
-    ctx.fillStyle = PALETTE.hud; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = TEAMS[0].kit; ctx.beginPath(); ctx.arc(468, 34, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = TEAMS[1].kit; ctx.beginPath(); ctx.arc(812, 34, 11, 0, Math.PI * 2); ctx.fill();
-    text(`${TEAMS[0].short}  ${state.score[0]} – ${state.score[1]}  ${TEAMS[1].short}`, 640, 29, 27, PALETTE.hudText, 'center', 800);
-    text(`${clockText(state)}  •  ${state.half === 1 ? '1ST HALF' : '2ND HALF'}`, 640, 51, 15, PALETTE.hudMuted, 'center', 700);
-    if (state.scorer && state.scorerMinute >= 0) {
-      text(`Last goal: ${state.scorer} ${state.scorerMinute}'`, 640, 67, 11.5, '#ffe9a8', 'center', 700);
-    }
-    // Momentum bar under the scoreboard: possession share of the last
-    // twenty seconds, the broadcast read on who is on top right now.
-    const mom = state.momentumShare ?? 0.5;
-    rr(430, 79, 420, 20, 8);
-    ctx.fillStyle = 'rgba(16,32,54,0.88)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.fillStyle = TEAMS[0].kit;
-    ctx.fillRect(436, 85, 408 * mom, 8);
-    ctx.fillStyle = TEAMS[1].kit;
-    ctx.fillRect(436 + 408 * mom, 85, 408 * (1 - mom), 8);
-    text(`MOMENTUM ${Math.round(mom * 100)}%`, 640, 89.5, 11, '#ffffff', 'center', 800);
-    // Dew Charge meter, top left.
-    rr(16, 8, 252, 66, 12);
-    ctx.fillStyle = PALETTE.hud; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.stroke();
-    text('DEW CHARGE', 30, 24, 13, PALETTE.hudMuted, 'left', 800);
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.fillRect(30, 36, 224, 12);
     const full = state.charge >= 100;
-    ctx.fillStyle = full ? (Math.sin(state.time * 10) > 0 ? PALETTE.dew : '#ffffff') : PALETTE.dew;
-    ctx.fillRect(30, 36, 224 * (state.charge / 100), 12);
-    text(full ? 'DEW STRIKE READY' : 'Build triangles to charge', 30, 63, 12, full ? PALETTE.dew : PALETTE.hudMuted, 'left', 700);
-    // Live match stats under the Dew meter: possession and shots so far.
     const poss = possShare(state);
-    rr(16, 79, 252, 49, 10);
-    ctx.fillStyle = 'rgba(16,32,54,0.88)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.2; ctx.stroke();
-    text(`POSSESSION ${Math.round(poss * 100)}% – ${Math.round((1 - poss) * 100)}%`, 30, 93, 13, PALETTE.hudText, 'left', 800);
-    ctx.fillStyle = TEAMS[0].kit;
-    ctx.fillRect(30, 101, 224 * poss, 6);
-    ctx.fillStyle = TEAMS[1].kit;
-    ctx.fillRect(30 + 224 * poss, 101, 224 * (1 - poss), 6);
-    text(`SHOTS ${state.stats[0].shots} – ${state.stats[1].shots}  •  ON TARGET ${state.stats[0].onTarget} – ${state.stats[1].onTarget}`, 30, 118, 12, PALETTE.hudMuted, 'left', 700);
-    // Mechanic chips under the momentum bar: triangle count and Dew Cup round.
-    const chips = [
-      `TRIANGLES ${state.stats[0].triangles}`,
-      state.cupDone ? 'DEW CUP CHAMPIONS' : `DEW CUP ROUND ${state.cupRound} OF 3`,
-      full ? 'STRIKE READY' : `DEW ${Math.round(state.charge)}%`,
-    ];
-    let chipX = 640 - 252;
-    chips.forEach((label, i) => {
-      ctx.font = `800 13px ${FONT}`;
-      const w = ctx.measureText(label).width + 24;
-      rr(chipX, 103, w, 26, 8);
-      ctx.fillStyle = i === 2 && full ? PALETTE.dew : 'rgba(16,32,54,0.88)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.2; ctx.stroke();
-      text(label, chipX + w / 2, 117, 13, i === 2 && full ? '#0a2e3a' : '#ffffff', 'center', 800);
-      chipX += w + 10;
-    });
-    // Active player card, top right: name, role, setup and live stamina.
-    rr(1012, 8, 252, 66, 12);
-    ctx.fillStyle = PALETTE.hud; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.stroke();
+    const mom = state.momentumShare ?? 0.5;
     const me = state.players[state.active];
-    text(me ? `${me.name}  #${me.number}  •  ${me.role}` : '', 1026, 23, 15, PALETTE.hudText, 'left', 800);
-    text(`${state.difficulty.name} • ${FORMATIONS[state.formation].name}`, 1026, 41, 12, PALETTE.hudMuted, 'left', 600);
-    text('STAMINA', 1026, 59, 10.5, PALETTE.hudMuted, 'left', 700);
+    // One slim broadcast bar across the top: Dew Charge left, scoreboard
+    // centre, active player card right. The Riverstone Rovers style readout
+    // rides on the card second line and changes with the difficulty, so the
+    // opponent identity is readable without a new panel stack.
+    ctx.fillStyle = '#102038';
+    ctx.fillRect(0, 0, VIEW.width, 54);
+    rr(10, 6, 300, 42, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+    text('DEW CHARGE', 22, 17, 11.5, PALETTE.hudMuted, 'left', 800);
+    text(full ? 'DEW STRIKE READY' : `${Math.round(state.charge)}%`, 298, 17, 11.5, full ? PALETTE.dew : PALETTE.hudMuted, 'right', 800);
     ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.fillRect(1086, 55, 132, 8);
+    ctx.fillRect(22, 27, 276, 10);
+    ctx.fillStyle = full ? (Math.sin(state.time * 10) > 0 ? PALETTE.dew : '#ffffff') : PALETTE.dew;
+    ctx.fillRect(22, 27, 276 * (state.charge / 100), 10);
+    rr(330, 4, 620, 46, 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+    ctx.fillStyle = TEAMS[0].kit; ctx.beginPath(); ctx.arc(372, 20, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = TEAMS[1].kit; ctx.beginPath(); ctx.arc(908, 20, 9, 0, Math.PI * 2); ctx.fill();
+    text(`${TEAMS[0].short}  ${state.score[0]} – ${state.score[1]}  ${TEAMS[1].short}`, 640, 20, 25, PALETTE.hudText, 'center', 800);
+    const scorerLine = state.scorer && state.scorerMinute >= 0 ? `  •  Last goal: ${state.scorer} ${state.scorerMinute}'` : '';
+    text(`${clockText(state)}  •  ${state.half === 1 ? '1ST HALF' : '2ND HALF'}${scorerLine}`, 640, 40, 12.5, '#ffe9a8', 'center', 700);
+    rr(970, 6, 300, 42, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+    text(me ? `${me.name}  #${me.number}  •  ${me.role}` : '', 982, 17, 13.5, PALETTE.hudText, 'left', 800);
+    text('STAMINA', 1120, 17, 9.5, PALETTE.hudMuted, 'left', 700);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(1172, 13, 86, 8);
     if (me) {
       ctx.fillStyle = me.stamina > 25 ? '#7ee787' : '#ffb020';
-      ctx.fillRect(1086, 55, 132 * (me.stamina / 100), 8);
+      ctx.fillRect(1172, 13, 86 * (me.stamina / 100), 8);
     }
-    text(ui && ui.muted ? 'MUTED' : '', 1252, 23, 10.5, PALETTE.hudMuted, 'right', 700);
+    text(`RIV: ${state.difficulty.style}`, 982, 37, 11, '#ff9d94', 'left', 800);
+    text(ui && ui.muted ? 'MUTED' : '', 1258, 37, 9.5, PALETTE.hudMuted, 'right', 700);
+    // One stats strip under the bar: possession, shots, momentum and the
+    // mechanic chips in a single 28 pixel row, so the pitch keeps its height.
+    ctx.fillStyle = 'rgba(16,32,54,0.94)';
+    ctx.fillRect(0, 54, VIEW.width, 28);
+    text(`POSS ${Math.round(poss * 100)}%–${Math.round((1 - poss) * 100)}%`, 14, 68, 12, PALETTE.hudText, 'left', 800);
+    ctx.fillStyle = TEAMS[0].kit;
+    ctx.fillRect(118, 65, 120 * poss, 7);
+    ctx.fillStyle = TEAMS[1].kit;
+    ctx.fillRect(118 + 120 * poss, 65, 120 * (1 - poss), 7);
+    text(`SHOTS ${state.stats[0].shots}–${state.stats[1].shots}  ON TGT ${state.stats[0].onTarget}–${state.stats[1].onTarget}`, 254, 68, 12, PALETTE.hudText, 'left', 800);
+    text(`MOMENTUM ${Math.round(mom * 100)}%`, 500, 68, 12, PALETTE.hudText, 'left', 800);
+    ctx.fillStyle = TEAMS[0].kit;
+    ctx.fillRect(612, 65, 150 * mom, 7);
+    ctx.fillStyle = TEAMS[1].kit;
+    ctx.fillRect(612 + 150 * mom, 65, 150 * (1 - mom), 7);
+    const chips = [
+      `TRIANGLES ${state.stats[0].triangles}`,
+      state.cupDone ? 'DEW CUP CHAMPIONS' : `DEW CUP R${state.cupRound}/3`,
+      `${state.difficulty.name} • ${FORMATIONS[state.formation].name}`,
+    ];
+    let chipX = 1266;
+    for (let i = chips.length - 1; i >= 0; i -= 1) {
+      ctx.font = `800 11.5px ${FONT}`;
+      const w = ctx.measureText(chips[i]).width + 18;
+      chipX -= w;
+      rr(chipX, 59, w, 18, 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; ctx.stroke();
+      text(chips[i], chipX + w / 2, 68.5, 11.5, '#ffffff', 'center', 800);
+      chipX -= 8;
+    }
     // Live commentary ticker above the control hints.
     if (state.commentary) {
-      ctx.fillStyle = 'rgba(10,24,42,0.82)';
-      ctx.fillRect(0, VIEW.height - 58, VIEW.width, 28);
-      text(state.commentary, 640, VIEW.height - 44, 15, '#ffe9a8', 'center', 700);
+      ctx.fillStyle = 'rgba(10,24,42,0.88)';
+      ctx.fillRect(0, 730, VIEW.width, 28);
+      text(state.commentary, 640, 744, 15, '#ffe9a8', 'center', 700);
     }
     // Bottom control hints.
-    ctx.fillStyle = 'rgba(16,32,54,0.72)';
-    ctx.fillRect(0, VIEW.height - 30, VIEW.width, 30);
-    text('WASD move • Mouse aim • Click pass • Right click through ball • Hold Space shoot • Shift sprint • Q switch • P pause • M sound', 640, VIEW.height - 15, 14, '#eaf3ff', 'center', 600);
+    ctx.fillStyle = 'rgba(16,32,54,0.92)';
+    ctx.fillRect(0, 758, VIEW.width, 42);
+    text('WASD move • Mouse aim • Click pass • Right click through ball • Hold Space shoot • Shift sprint • Q switch • P pause • M sound', 640, 779, 14, '#eaf3ff', 'center', 600);
   }
 
   function drawCarrierTag(state) {
@@ -541,17 +578,17 @@ export function createRenderer(canvas) {
     const carrier = state.players[ball.owner];
     if (!carrier) return;
     const label = `${carrier.number} ${carrier.name}`;
-    ctx.font = `800 12px ${FONT}`;
-    const w = ctx.measureText(label).width + 16;
-    const y = carrier.index === state.active ? carrier.y - 58 : carrier.y - 44;
-    rr(carrier.x - w / 2, y - 10, w, 20, 7);
+    ctx.font = `800 13px ${FONT}`;
+    const w = ctx.measureText(label).width + 18;
+    const y = carrier.index === state.active ? carrier.y - 86 : carrier.y - 66;
+    rr(carrier.x - w / 2, y - 11, w, 22, 7);
     ctx.fillStyle = 'rgba(10,24,42,0.88)'; ctx.fill();
-    ctx.strokeStyle = carrier.team === 0 ? PALETTE.dew : PALETTE.danger; ctx.lineWidth = 1.4; ctx.stroke();
-    text(label, carrier.x, y + 0.5, 12, '#ffffff', 'center', 800);
+    ctx.strokeStyle = carrier.team === 0 ? PALETTE.dew : PALETTE.danger; ctx.lineWidth = 1.5; ctx.stroke();
+    text(label, carrier.x, y + 0.5, 13, '#ffffff', 'center', 800);
   }
 
   function drawMinimap(state) {
-    const mx = 1092; const my = 578; const mw = 172; const mh = 108;
+    const mx = 1096; const my = 558; const mw = 172; const mh = 104;
     rr(mx, my, mw, mh, 10);
     ctx.fillStyle = 'rgba(10,24,42,0.82)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.4; ctx.stroke();
@@ -583,31 +620,31 @@ export function createRenderer(canvas) {
     const pop = Math.min(1, b.t * 5);
     const scale = 0.85 + pop * 0.15;
     ctx.save();
-    ctx.translate(CENTER.x, 300);
+    ctx.translate(CENTER.x, CENTER.y);
     ctx.scale(scale, scale);
     const big = b.kind === 'goal';
-    rr(-260, big ? -64 : -46, 520, big ? 128 : 92, 18);
+    rr(-230, big ? -56 : -40, 460, big ? 112 : 80, 16);
     ctx.fillStyle = big ? 'rgba(255,210,63,0.96)' : 'rgba(16,32,54,0.9)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.stroke();
-    text(b.text, 0, big ? -22 : -14, big ? 56 : 34, big ? '#17324a' : '#ffffff', 'center', 900);
-    if (b.sub) text(b.sub, 0, big ? 26 : 20, big ? 19 : 16, big ? '#4a3a10' : PALETTE.hudMuted, 'center', 700);
+    text(b.text, 0, big ? -18 : -12, big ? 48 : 30, big ? '#17324a' : '#ffffff', 'center', 900);
+    if (b.sub) text(b.sub, 0, big ? 24 : 18, big ? 17 : 15, big ? '#4a3a10' : PALETTE.hudMuted, 'center', 700);
     ctx.restore();
   }
 
   function drawHeadline(state) {
+    // Slim headline pill hugging the top edge of the pitch: the mechanic is
+    // named in one 44 pixel strip that never covers the play below it.
     const h = state.headline;
     if (!h || state.time - state.headlineAt > 3.2) return;
-    const pop = Math.min(1, 0.4 + (state.time - state.headlineAt) * 5);
     ctx.save();
     ctx.globalAlpha = Math.min(1, 0.88 + (state.time - state.headlineAt) * 5);
-    ctx.translate(CENTER.x, 202);
-    ctx.scale(0.92 + pop * 0.08, 0.92 + pop * 0.08);
-    rr(-385, -38, 770, 76, 16);
+    ctx.translate(CENTER.x, PITCH.y + 26);
+    rr(-330, -22, 660, 44, 12);
     ctx.fillStyle = 'rgba(10,32,52,0.94)'; ctx.fill();
-    ctx.strokeStyle = PALETTE.dew; ctx.lineWidth = 2.5; ctx.stroke();
-    text(h.text, 0, -11, 29, '#ffffff', 'center', 900);
-    if (h.sub) text(h.sub, 0, 18, 15.5, PALETTE.dew, 'center', 700);
+    ctx.strokeStyle = PALETTE.dew; ctx.lineWidth = 2; ctx.stroke();
+    text(h.text, 0, h.sub ? -8 : 0, 19, '#ffffff', 'center', 900);
+    if (h.sub) text(h.sub, 0, 11, 12, PALETTE.dew, 'center', 700);
     ctx.restore();
   }
 
@@ -629,7 +666,7 @@ export function createRenderer(canvas) {
     text('BUILD TRIANGLES. UNLEASH THE DEW STRIKE.', 640, 206, 21, PALETTE.panelText, 'center', 900);
     text('Three teammates in sequence fill the Dew meter. Win 3 Dew Cup rounds to lift the cup.', 640, 232, 16, PALETTE.panelMuted, 'center', 600);
     text('7v7 • pressing AI • diving keepers • stamina • throw ins and corners • 90 minutes in about two', 640, 256, 14, PALETTE.panelMuted, 'center', 600);
-    text('Live possession, momentum and radar on the HUD • named commentary • Morning Dew Park boards', 640, 278, 14, PALETTE.panelMuted, 'center', 600);
+    text('Live possession, momentum and radar • Rovers style readout • named commentary • stadium boards', 640, 278, 14, PALETTE.panelMuted, 'center', 600);
     text('FORMATION  (F)', 640, 332, 15, PALETTE.panelText, 'center', 800);
     text('DIFFICULTY  (1 2 3)', 640, 424, 15, PALETTE.panelText, 'center', 800);
     const buttons = getButtons(SCREEN_TITLE);

@@ -6,7 +6,7 @@
 // ?seed=N fixes the match randomness. ?shot=kickoff|buildup|strike|fulltime
 // (with &seed=N) stages that scene, paints it twice and sets window.__shotReady.
 
-import { CENTER, PREF_KEY, STEP } from './config.js';
+import { CENTER, PITCH, PREF_KEY, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld } from './world.js';
 import { ACTION_CONFIRM, ACTION_FORMATION, ACTION_MUTE, ACTION_PAUSE, createInput } from './input.js';
@@ -63,7 +63,7 @@ function attractInput(state) {
   const ball = state.ball;
   const me = state.players[state.active];
   if (!me) return input;
-  const goalX = state.half === 1 ? 1190 : 90;
+  const goalX = state.half === 1 ? PITCH.x + PITCH.w : PITCH.x;
   if (ball.owner === me.index) {
     input.aimX = goalX; input.aimY = CENTER.y;
     input.moveX = Math.sign(goalX - me.x); input.moveY = Math.sign(CENTER.y - me.y) * 0.4;

@@ -5,8 +5,10 @@
 
 export const VIEW = { width: 1280, height: 800 };
 
-/** The pitch rectangle in logical pixels. Goals sit on its left and right edges. */
-export const PITCH = { x: 90, y: 150, w: 1100, h: 550 };
+/** The pitch rectangle in logical pixels. Goals sit on its left and right edges.
+ * The pitch fills the frame edge to edge: slim stadium side panels carry the
+ * venue names and the goal nets sit inside them, so no empty margin is left. */
+export const PITCH = { x: 36, y: 126, w: 1208, h: 544 };
 export const GOAL = { half: 56, depth: 26, barZ: 88 };
 export const CENTER = { x: PITCH.x + PITCH.w / 2, y: PITCH.y + PITCH.h / 2 };
 
@@ -16,7 +18,7 @@ export const STEP = 1 / 60;
 /** Match minutes per real second: 90 minutes of football in 120 seconds of play. */
 export const CLOCK_RATE = 90 / 120;
 
-export const PLAYER_R = 13;
+export const PLAYER_R = 15;
 export const SPEEDS = {
   walk: 148,
   sprint: 218,
@@ -75,16 +77,19 @@ export const FORMATIONS = [
   },
 ];
 
+/** Each difficulty also names the Riverstone Rovers identity the HUD reads out:
+ * the style line changes with the difficulty, so the opponent has a visible
+ * tactical plan before a ball is kicked. */
 export const DIFFICULTIES = [
-  { name: 'Amateur', aiSpeed: 0.90, gkReact: 0.24, tackle: 0.42, shotErr: 46, press: 0.8, finish: 0.55 },
-  { name: 'Pro', aiSpeed: 1.0, gkReact: 0.15, tackle: 0.58, shotErr: 22, press: 1.0, finish: 0.80 },
-  { name: 'Legend', aiSpeed: 1.07, gkReact: 0.09, tackle: 0.70, shotErr: 18, press: 1.18, finish: 0.86 },
+  { name: 'Amateur', aiSpeed: 0.90, gkReact: 0.24, tackle: 0.42, shotErr: 46, press: 0.8, finish: 0.55, style: 'LOW BLOCK • DIRECT BALLS' },
+  { name: 'Pro', aiSpeed: 1.0, gkReact: 0.15, tackle: 0.58, shotErr: 22, press: 1.0, finish: 0.80, style: 'HIGH PRESS • FAST COUNTER' },
+  { name: 'Legend', aiSpeed: 1.07, gkReact: 0.09, tackle: 0.70, shotErr: 18, press: 1.18, finish: 0.86, style: 'RELENTLESS PRESS • CLINICAL COUNTER' },
 ];
 
 export const PALETTE = {
   skyTop: '#a8d8ff', skyMid: '#dff2ff', skyLow: '#fff3d6', sun: '#ffd95e', sunCore: '#fff3b0',
   cloud: 'rgba(255,255,255,0.85)',
-  stand: '#f3e2c2', standDark: '#e2c99a', roof: '#c96f4a',
+  stand: '#1d3550', standDark: '#14273c', roof: '#0f1f33',
   pitchA: '#63c174', pitchB: '#55b368', pitchEdge: '#3f9950',
   line: 'rgba(255,255,255,0.92)', lineShadow: 'rgba(20,80,40,0.25)',
   hud: 'rgba(16,32,54,0.88)', hudText: '#ffffff', hudMuted: '#bcd6f5',
