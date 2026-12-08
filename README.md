@@ -2,7 +2,7 @@
 
 # Morning Dew FC — build passing triangles to charge the Dew Strike
 
-First light football at Morning Dew Park. A complete 7v7 soccer match in the browser: 14 named humanoid players with readable kits, two netted goals, a striped morning pitch with dew sparkle, advertising boards around the pitch, a live scoreboard with a running match clock and last scorer, live possession, shots and momentum on the HUD, a radar minimap, ball carrier name tags, and a commentary ticker that calls triangles, saves and goals by player name. The ninety minute clock runs in about two real minutes over two halves, ending in a full time statistics panel.
+First light football at Morning Dew Park. A complete 7v7 soccer match in the browser, framed edge to edge like a broadcast: 14 named humanoid players drawn large with readable kits and numbers, two netted goals, a striped morning pitch with dew sparkle filling the frame between dense stands, stadium side panels and advertising boards, one slim HUD bar with a live scoreboard, running match clock and last scorer, live possession, shots and momentum on a single stats strip, a Riverstone Rovers style readout that changes with the difficulty, a radar minimap, ball carrier name tags, and a commentary ticker that calls triangles, saves and goals by player name. The ninety minute clock runs in about two real minutes over two halves, ending in a full time statistics panel.
 
 ## The Dew Strike
 
@@ -14,7 +14,7 @@ Win a match to advance through three Dew Cup rounds. The HUD chip tracks your ro
 
 ## Depth at a glance
 
-7v7 against a pressing AI, triangle passing and through balls, two man pressing with cover, stamina sprinting and tackling, charged lobbed shots with a shrinking ball shadow, diving and parrying keepers, throw ins, corners with headers, goal kicks, shots off the post, goal celebrations with confetti and a crowd wave, half time with teams changing ends, three formations, three difficulties, a three round Dew Cup, named players with carrier tags and named commentary, live possession, shots, on target and momentum HUD, a radar minimap, stadium advertising boards, a running match clock with last scorer, and full time statistics.
+7v7 against a pressing AI with a readable tactical identity (low block on Amateur, high press and fast counter on Pro, relentless press on Legend), triangle passing and through balls, two man pressing with cover, stamina sprinting and tackling, charged lobbed shots with a shrinking ball shadow, keepers diving at full stretch and parrying, throw ins, corners with headers, goal kicks, shots off the post, goal celebrations with confetti and a crowd wave, half time with teams changing ends, three formations, three difficulties, a three round Dew Cup, named players with carrier tags and named commentary, live possession, shots, on target and momentum HUD, a radar minimap, stadium advertising boards and side panels, a running match clock with last scorer, and full time statistics.
 
 ## How to play
 
@@ -30,7 +30,7 @@ Throw ins, corners with headers, goal kicks, keeper dives and parries, shots off
 
 ## Setup choices
 
-Three formations (2-2-2 Balanced, 3-2-1 Solid, 2-3-1 Wide) and three difficulties (Amateur, Pro, Legend) change how Riverstone Rovers press, tackle, finish, and how quickly their keeper reads your shots.
+Three formations (2-2-2 Balanced, 3-2-1 Solid, 2-3-1 Wide) and three difficulties (Amateur, Pro, Legend) change how Riverstone Rovers press, tackle, finish, and how quickly their keeper reads your shots. The HUD reads their identity back to you: a low block with direct balls on Amateur, a high press with fast counters on Pro, and a relentless press with clinical counters on Legend.
 
 ## Run it
 

@@ -4,12 +4,13 @@
 // game/ and screenshots/ from beside this file to /output and writes /output/dossier.json, the
 // summary the judge reads, with the vendored make.fun library. The game is a complete 7v7 soccer
 // match at first light in Morning Dew Park: build passing triangles to charge the lobbed Dew
-// Strike, two man pressing, stamina sprinting, diving keepers, throw ins, corners and goal
-// kicks, a ninety minute clock over two halves, a three round Dew Cup, named players with
-// carrier tags and named commentary, live possession, shots and momentum HUD, a radar
-// minimap, stadium advertising boards, and full time statistics. Four
-// screenshots of real gameplay sit in screenshots/ (the first by name is the cover: a triangle
-// completing at the edge of the box with the Dew Strike lined up).
+// Strike, two man pressing, stamina sprinting, keepers diving at full stretch, throw ins,
+// corners and goal kicks, a ninety minute clock over two halves, a three round Dew Cup, named
+// players with carrier tags and named commentary, a slim broadcast HUD with live possession,
+// shots and momentum, a Riverstone Rovers style readout per difficulty, a radar minimap,
+// stadium advertising boards and side panels, and full time statistics. Four
+// screenshots of real gameplay sit in screenshots/ (the first by name is the cover: triangle
+// four completes and the Dew Strike flies toward the top corner as the keeper dives).
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
