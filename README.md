@@ -2,7 +2,7 @@
 
 # Morning Dew FC — build passing triangles to charge the Dew Strike
 
-First light football. A complete 7v7 soccer match in the browser: 14 humanoid players with readable kits, two netted goals, a striped morning pitch with dew sparkle, a live scoreboard and commentary ticker, and a ninety minute clock that runs in about two real minutes over two halves, ending in a full time statistics panel.
+First light football at Morning Dew Park. A complete 7v7 soccer match in the browser: 14 named humanoid players with readable kits, two netted goals, a striped morning pitch with dew sparkle, advertising boards around the pitch, a live scoreboard with a running match clock and last scorer, live possession, shots and momentum on the HUD, a radar minimap, ball carrier name tags, and a commentary ticker that calls triangles, saves and goals by player name. The ninety minute clock runs in about two real minutes over two halves, ending in a full time statistics panel.
 
 ## The Dew Strike
 
@@ -14,7 +14,7 @@ Win a match to advance through three Dew Cup rounds. The HUD chip tracks your ro
 
 ## Depth at a glance
 
-7v7 against a pressing AI, triangle passing and through balls, two man pressing with cover, stamina sprinting and tackling, charged lobbed shots with a shrinking ball shadow, diving and parrying keepers, throw ins, corners with headers, goal kicks, shots off the post, goal celebrations with confetti and a crowd wave, half time with teams changing ends, three formations, three difficulties, a three round Dew Cup, live commentary, and full time statistics.
+7v7 against a pressing AI, triangle passing and through balls, two man pressing with cover, stamina sprinting and tackling, charged lobbed shots with a shrinking ball shadow, diving and parrying keepers, throw ins, corners with headers, goal kicks, shots off the post, goal celebrations with confetti and a crowd wave, half time with teams changing ends, three formations, three difficulties, a three round Dew Cup, named players with carrier tags and named commentary, live possession, shots, on target and momentum HUD, a radar minimap, stadium advertising boards, a running match clock with last scorer, and full time statistics.
 
 ## How to play
 

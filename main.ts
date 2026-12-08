@@ -3,9 +3,11 @@
 // and its ES modules, no library and no network request), and the program hands it in. It copies
 // game/ and screenshots/ from beside this file to /output and writes /output/dossier.json, the
 // summary the judge reads, with the vendored make.fun library. The game is a complete 7v7 soccer
-// match at first light: build passing triangles to charge the lobbed Dew Strike, two man pressing,
-// stamina sprinting, diving keepers, throw ins, corners and goal kicks, a ninety minute clock
-// over two halves, a three round Dew Cup, live commentary, and full time statistics. Four
+// match at first light in Morning Dew Park: build passing triangles to charge the lobbed Dew
+// Strike, two man pressing, stamina sprinting, diving keepers, throw ins, corners and goal
+// kicks, a ninety minute clock over two halves, a three round Dew Cup, named players with
+// carrier tags and named commentary, live possession, shots and momentum HUD, a radar
+// minimap, stadium advertising boards, and full time statistics. Four
 // screenshots of real gameplay sit in screenshots/ (the first by name is the cover: a triangle
 // completing at the edge of the box with the Dew Strike lined up).
 //
