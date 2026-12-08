@@ -36,11 +36,41 @@ function giveBall(state, index) {
   if (p.team === 0) state.active = index;
 }
 
-/** Cover: kickoff shape, both teams, both goals, the ball, the scoreboard and the clock. */
+/** Cover: the mechanic in one frame. A triangle completes at the edge of the
+ * box, the Dew meter fills, the headline names the system, and the carrier
+ * lines up the Dew Strike with both goals, the scoreboard and the clock in
+ * view. */
 function stageKickoff(world) {
   world.reset({ formation: 0, difficulty: 1 });
-  run(world, 82);
-  return { screen: SCREEN_PLAY, aim: { x: CENTER.x + 120, y: CENTER.y } };
+  run(world, 70);
+  const s = world.state;
+  s.score = [2, 1]; s.clockMin = 38; s.charge = 66; s.chargeIdle = 0;
+  s.cupRound = 2; s.cupWins = 1;
+  s.stats[0].triangles = 3;
+  // Morning Dew attacking the right goal (team 0 indices 0..6).
+  place(s, 0, 150, 425); place(s, 1, 430, 560); place(s, 2, 380, 300);
+  place(s, 3, 700, 300); place(s, 4, 760, 520); place(s, 5, 905, 405); place(s, 6, 985, 540);
+  // Riverstone pressing the carrier and covering the box (team 1 indices 7..13).
+  place(s, 7, 1130, 425); place(s, 8, 1020, 320); place(s, 9, 1010, 545);
+  place(s, 10, 855, 500); place(s, 11, 820, 315); place(s, 12, 640, 430); place(s, 13, 600, 330);
+  giveBall(s, 4);
+  s.touchSeq = [3, 4];
+  s.phase = 'play'; s.phaseT = 0;
+  let receivedAt = -1;
+  runUntil(world, (st) => st.triangleFx && st.triangleFx.t > 0.22 && receivedAt >= 0, 400, (i, st) => {
+    const input = emptyInput(world);
+    input.aimX = 905; input.aimY = 405;
+    if (i === 6) world.helpers.passTo(st.players[4], st.players[5], false);
+    if (st.ball.owner === 5) {
+      if (receivedAt < 0) receivedAt = i;
+      input.aimX = PITCH.x + PITCH.w; input.aimY = 386;
+    }
+    return input;
+  });
+  s.headline = { text: 'BUILD TRIANGLES. UNLEASH THE DEW STRIKE.', sub: 'Three teammates in sequence charge the lobbed finisher' };
+  s.headlineAt = s.time;
+  s.commentary = 'Triangle four complete. Dew Strike ready at the edge of the box.';
+  return { screen: SCREEN_PLAY, aim: { x: PITCH.x + PITCH.w, y: 386 } };
 }
 
 /** Build up play: a triangle completes, the Dew meter jumps, and two Rovers press the carrier. */
@@ -51,7 +81,7 @@ function stageBuildup(world) {
   s.score = [1, 0]; s.clockMin = 23; s.charge = 34; s.chargeIdle = 0;
   // Morning Dew building through midfield (team 0 indices 0..6).
   place(s, 0, 150, 425); place(s, 1, 430, 560); place(s, 2, 380, 300);
-  place(s, 3, 600, 300); place(s, 4, 560, 470); place(s, 5, 700, 375); place(s, 6, 765, 525);
+  place(s, 3, 600, 300); place(s, 4, 590, 545); place(s, 5, 730, 360); place(s, 6, 765, 525);
   // Riverstone pressing from below the passing lane and covering (team 1 indices 7..13).
   place(s, 7, 1130, 425); place(s, 8, 950, 330); place(s, 9, 950, 520);
   place(s, 10, 665, 525); place(s, 11, 500, 545); place(s, 12, 800, 430); place(s, 13, 830, 300);
@@ -61,7 +91,7 @@ function stageBuildup(world) {
   let receivedAt = -1;
   runUntil(world, (st) => st.triangleFx && st.triangleFx.t > 0.3 && receivedAt >= 0, 400, (i, st) => {
     const input = emptyInput(world);
-    input.aimX = 700; input.aimY = 375;
+    input.aimX = 730; input.aimY = 360;
     if (i === 6) world.helpers.passTo(st.players[4], st.players[5], false);
     if (st.ball.owner === 5) {
       if (receivedAt < 0) receivedAt = i;
@@ -70,6 +100,8 @@ function stageBuildup(world) {
     }
     return input;
   });
+  s.headline = { text: 'TRIANGLE COMPLETE', sub: 'Dew Charge jumps. Patient build up beats hopeful punts' };
+  s.headlineAt = s.time;
   return { screen: SCREEN_PLAY, aim: { x: PITCH.x + PITCH.w, y: 390 } };
 }
 
@@ -79,6 +111,7 @@ function stageStrike(world) {
   run(world, 70);
   const s = world.state;
   s.half = 2; s.score = [2, 1]; s.clockMin = 71; s.charge = 100; s.chargeIdle = 0;
+  s.stats[0].triangles = 5; s.cupRound = 2; s.cupWins = 1;
   // Second half: Morning Dew attack the left goal.
   place(s, 0, 1130, 425); place(s, 1, 820, 300); place(s, 2, 850, 540);
   place(s, 3, 560, 300); place(s, 4, 520, 520); place(s, 5, 340, 390); place(s, 6, 300, 520);
@@ -96,6 +129,9 @@ function stageStrike(world) {
     else if (i === 14) input.shootReleased = true;
     return input;
   });
+  s.headline = { text: 'DEW STRIKE!', sub: 'Full charge. Top corner. Keeper at full stretch' };
+  s.headlineAt = s.time;
+  s.commentary = 'Fajar lets fly. The Dew Strike bends toward the top corner.';
   return { screen: SCREEN_PLAY, aim: { x: PITCH.x, y: 372 } };
 }
 
@@ -105,6 +141,7 @@ function stageFulltime(world) {
   run(world, 70);
   const s = world.state;
   s.half = 2; s.score = [3, 1]; s.clockMin = 89.2; s.charge = 68;
+  s.cupRound = 2; s.cupWins = 1;
   s.stats[0] = { shots: 11, onTarget: 7, passes: 84, possession: 62, triangles: 6, saves: 3 };
   s.stats[1] = { shots: 7, onTarget: 4, passes: 63, possession: 51, triangles: 0, saves: 5 };
   s.phase = 'play'; s.phaseT = 0;

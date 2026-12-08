@@ -28,6 +28,8 @@ export function createWorld(random) {
     stats: [freshStats(), freshStats()],
     restart: null, cross: null, banner: null, fx: [], confetti: [],
     crowdExcite: 0, scorer: '', lastScorerTeam: -1, celebrateT: 0,
+    commentary: 'First light at Dew Park. Build triangles to charge the Dew Strike.',
+    cupRound: 1, cupWins: 0, cupDone: false, headline: null, headlineAt: -99,
     helpers: null, input: emptyInput(),
   };
 
@@ -128,6 +130,11 @@ export function createWorld(random) {
       state.charge = clamp(state.charge + TRIANGLE.gain, 0, 100);
       state.chargeIdle = 0;
       state.stats[0].triangles += 1;
+      state.commentary = `Triangle ${state.stats[0].triangles} complete. Dew Charge ${Math.round(state.charge)} percent.`;
+      if (state.charge >= 100) {
+        state.headline = { text: 'DEW STRIKE READY', sub: 'Hold Space and let it fly' };
+        state.headlineAt = state.time;
+      }
       fx('chime');
       state.touchSeq = [p.index];
     }
@@ -465,6 +472,7 @@ export function createWorld(random) {
     for (const p of state.players) p.celebrate = p.team === team ? 2.4 : 0;
     burstConfetti(team);
     setBanner('GOAL!', `${TEAMS[team].name} score${state.scorer ? ` — ${state.scorer}` : ''}`, 2.6, 'goal');
+    state.commentary = `GOAL. ${TEAMS[team].name} ${state.score[0]} to ${state.score[1]}${state.scorer ? `, ${state.scorer} finishes` : ''}.`;
     fx('cheer'); fx('whistle');
     state.events |= EVENT_GOAL;
   }
@@ -545,7 +553,15 @@ export function createWorld(random) {
       state.phase = 'fulltime'; state.phaseT = 0;
       setBanner('FULL TIME', finalLine(), 99, 'goal');
       fx('whistle'); fx('whistle'); fx('whistle');
-      if (state.score[0] > state.score[1]) burstConfetti(0);
+      if (state.score[0] > state.score[1]) {
+        burstConfetti(0);
+        state.cupWins += 1;
+        if (state.cupRound >= 3) state.cupDone = true;
+        else state.cupRound += 1;
+        state.commentary = state.cupDone ? 'Dew Cup champions. Three rounds won.' : `Dew Cup round won. Round ${state.cupRound} of 3 next.`;
+      } else {
+        state.commentary = 'Dew Cup run ends here. Win the rematch to restart the run.';
+      }
       state.events |= EVENT_FULLTIME;
     }
   }
@@ -737,6 +753,9 @@ export function createWorld(random) {
     state.stats = [freshStats(), freshStats()];
     state.confetti = []; state.fx = []; state.triangleFx = null; state.crowdExcite = 0.2;
     state.shotCharge = 0; state.charging = false;
+    if (opts.cupReset) { state.cupRound = 1; state.cupWins = 0; state.cupDone = false; }
+    state.headline = null; state.headlineAt = -99;
+    state.commentary = `Dew Cup round ${state.cupRound} of 3. Build triangles to charge the Dew Strike.`;
     makePlayers();
     placeKickoff(0);
   }
